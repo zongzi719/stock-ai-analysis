@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI股票分析系统 | StockAI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 背景动画 -->
+    <div class="bg-animation">
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+    </div>
+
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">📊</span>
+            <span class="logo-text">StockAI</span>
+        </div>
+        <nav class="nav">
+            <button class="nav-btn active" data-tab="analyze">智能分析</button>
+            <button class="nav-btn" data-tab="history">历史记录</button>
+            <button class="nav-btn" data-tab="settings">设置</button>
+        </nav>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-container">
+        <!-- 分析页面 -->
+        <section class="tab-content active" id="analyze-tab">
+            <div class="analyze-container">
+                <!-- 输入区域 -->
+                <div class="input-section">
+                    <div class="input-card glass-card">
+                        <h2 class="section-title">
+                            <span class="title-icon">🎯</span>
+                            股票代码输入
+                        </h2>
+                        <div class="input-group">
+                            <input type="text" id="stockCode" placeholder="请输入股票代码或名称（如：600519 贵州茅台）"
+                                class="tech-input">
+                            <button id="analyzeBtn" class="tech-btn primary-btn">
+                                <span class="btn-text">开始AI分析</span>
+                                <span class="btn-icon">→</span>
+                            </button>
+                        </div>
+                        <div class="quick-examples">
+                            <span class="examples-label">示例：</span>
+                            <button class="example-btn" data-code="600519">贵州茅台</button>
+                            <button class="example-btn" data-code="000858">五粮液</button>
+                            <button class="example-btn" data-code="300750">宁德时代</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分析进度 -->
+                <div class="progress-section" id="progressSection" style="display: none;">
+                    <div class="progress-card glass-card">
+                        <h3 class="progress-title">AI分析中...</h3>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">正在准备分析...</div>
+                    </div>
+                </div>
+
+                <!-- 分析结果 -->
+                <div class="results-section" id="resultsSection" style="display: none;">
+                    <!-- 基础信息 -->
+                    <div class="result-card glass-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="step-badge">1</span>
+                                基础信息分析
+                            </h3>
+                            <button class="copy-btn" data-target="basicInfo">复制</button>
+                        </div>
+                        <div class="card-content" id="basicInfo"></div>
+                    </div>
+
+                    <!-- 深度分析 -->
+                    <div class="result-card glass-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="step-badge">2</span>
+                                深度多维度分析
+                            </h3>
+                            <button class="copy-btn" data-target="deepAnalysis">复制</button>
+                        </div>
+                        <div class="card-content" id="deepAnalysis"></div>
+                    </div>
+
+                    <!-- 投资建议 -->
+                    <div class="result-card glass-card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <span class="step-badge">3</span>
+                                投资建议报告
+                            </h3>
+                            <button class="copy-btn" data-target="investmentAdvice">复制</button>
+                        </div>
+                        <div class="card-content" id="investmentAdvice"></div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="action-buttons">
+                        <button id="saveBtn" class="tech-btn success-btn">
+                            <span class="btn-text">💾 保存到历史</span>
+                        </button>
+                        <button id="newAnalyzeBtn" class="tech-btn secondary-btn">
+                            <span class="btn-text">🔄 分析新股票</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 历史记录页面 -->
+        <section class="tab-content" id="history-tab">
+            <div class="history-container">
+                <div class="history-header glass-card">
+                    <h2 class="section-title">
+                        <span class="title-icon">📜</span>
+                        历史分析记录
+                    </h2>
+                    <button id="clearHistoryBtn" class="tech-btn danger-btn">
+                        <span class="btn-text">🗑️ 清空历史</span>
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="empty-state">
+                        <span class="empty-icon">📭</span>
+                        <p>暂无历史记录</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 设置页面 -->
+        <section class="tab-content" id="settings-tab">
+            <div class="settings-container">
+                <div class="settings-card glass-card">
+                    <h2 class="section-title">
+                        <span class="title-icon">⚙️</span>
+                        API配置
+                    </h2>
+
+                    <div class="form-group">
+                        <label class="form-label">API地址</label>
+                        <input type="text" id="apiUrl" placeholder="例如：https://api.deepseek.com/v1/chat/completions"
+                            class="tech-input">
+                        <small class="form-hint">支持OpenAI格式的API接口</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">API密钥</label>
+                        <input type="password" id="apiKey" placeholder="请输入你的API密钥" class="tech-input">
+                        <small class="form-hint">密钥将安全存储在本地浏览器中</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">模型名称</label>
+                        <input type="text" id="modelName" placeholder="例如：deepseek-chat" class="tech-input"
+                            value="deepseek-chat">
+                        <small class="form-hint">指定要使用的模型名称</small>
+                    </div>
+
+                    <div class="settings-buttons">
+                        <button id="saveSettingsBtn" class="tech-btn primary-btn">
+                            <span class="btn-text">💾 保存配置</span>
+                        </button>
+                        <button id="testApiBtn" class="tech-btn secondary-btn">
+                            <span class="btn-text">🧪 测试连接</span>
+                        </button>
+                    </div>
+
+                    <div class="config-status" id="configStatus"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 历史记录详情弹窗 -->
+    <div class="modal" id="historyModal" style="display: none;">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3 id="modalTitle">历史详情</h3>
+                <button class="close-btn" id="closeModalBtn">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="tech-btn secondary-btn" id="exportModalBtn">导出记录</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

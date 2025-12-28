@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            font-family: monospace;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .result-content {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+        }
+
+        .example-config {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .example-config code {
+            background: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 GeekAI API 测试工具</h1>
+
+        <div class="example-config">
+            <strong>推荐配置：</strong><br>
+            API地址: <code>https://geekai.co/api/v1/chat/completions</code><br>
+            模型名称: <code>gpt-4o-mini</code> 或 <code>claude-3-5-sonnet-20241022</code>
+        </div>
+
+        <div class="form-group">
+            <label>API地址</label>
+            <input type="text" id="apiUrl" value="https://geekai.co/api/v1/chat/completions" placeholder="https://geekai.co/api/v1/chat/completions">
+        </div>
+
+        <div class="form-group">
+            <label>API密钥</label>
+            <input type="password" id="apiKey" value="sk-dS4C7KEQhofeVVnuxTGosmhT9nxywQBCHBML0Spljo6ihFSx" placeholder="sk-...">
+        </div>
+
+        <div class="form-group">
+            <label>模型名称</label>
+            <input type="text" id="modelName" value="gpt-4o-mini" placeholder="例如: gpt-4o-mini">
+        </div>
+
+        <div class="form-group">
+            <label>测试消息</label>
+            <textarea id="testMessage">你好，请简单回复"连接成功"</textarea>
+        </div>
+
+        <button onclick="testAPI()">🧪 测试连接</button>
+
+        <div class="loading" id="loading">
+            正在测试连接...
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-content" id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const apiUrl = document.getElementById('apiUrl').value.trim();
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const modelName = document.getElementById('modelName').value.trim();
+            const testMessage = document.getElementById('testMessage').value.trim();
+
+            if (!apiUrl || !apiKey || !modelName) {
+                showResult('error', '错误', '请填写所有必填字段');
+                return;
+            }
+
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('result').style.display = 'none';
+
+            try {
+                console.log('测试参数:', { apiUrl, modelName });
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: modelName,
+                        messages: [
+                            {
+                                role: 'user',
+                                content: testMessage
+                            }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+
+                console.log('响应状态:', response.status);
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('错误响应:', errorData);
+                    throw new Error(errorData.error?.message || errorData.message || `HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('响应数据:', data);
+
+                // 尝试提取回复内容
+                let content = '';
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    content = data.choices[0].message.content;
+                } else if (data.content) {
+                    content = data.content;
+                } else if (data.message) {
+                    content = data.message;
+                } else {
+                    content = JSON.stringify(data, null, 2);
+                }
+
+                showResult('success', '✅ 连接成功！', `API响应:\n\n${content}`);
+
+                // 保存配置到localStorage
+                localStorage.setItem('stockai_api_url', apiUrl);
+                localStorage.setItem('stockai_api_key', apiKey);
+                localStorage.setItem('stockai_model_name', modelName);
+
+                alert('配置已保存！现在可以返回主页面使用了。');
+
+            } catch (error) {
+                console.error('测试失败:', error);
+                showResult('error', '❌ 连接失败', `错误信息:\n\n${error.message}\n\n可能的原因:\n1. API地址不正确\n2. API密钥无效或已过期\n3. 模型名称不正确\n4. 网络连接问题\n\n请检查浏览器控制台获取更详细的错误信息。`);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function showResult(type, title, content) {
+            const resultDiv = document.getElementById('result');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultContent = document.getElementById('resultContent');
+
+            resultDiv.className = `result ${type}`;
+            resultTitle.textContent = title;
+            resultContent.textContent = content;
+            resultDiv.style.display = 'block';
+        }
+
+        // 加载已保存的配置
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUrl = localStorage.getItem('stockai_api_url');
+            const savedKey = localStorage.getItem('stockai_api_key');
+            const savedModel = localStorage.getItem('stockai_model_name');
+
+            if (savedUrl) document.getElementById('apiUrl').value = savedUrl;
+            if (savedKey) document.getElementById('apiKey').value = savedKey;
+            if (savedModel) document.getElementById('modelName').value = savedModel;
+        });
+    </script>
+</body>
+</html>
